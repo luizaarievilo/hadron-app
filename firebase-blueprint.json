@@ -1,0 +1,153 @@
+{
+  "entities": {
+    "Observation": {
+      "title": "Observation",
+      "description": "Registro de observacao astronomica salvo pelo usuario no diario do Hadron.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID do usuario proprietario autenticado via Google Sign-In."
+        },
+        "targetId": {
+          "type": "string",
+          "description": "Identificador do astro no catalogo astronomico."
+        },
+        "targetName": {
+          "type": "string",
+          "description": "Nome exibido do astro, estrela, planeta ou constelacao."
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["STAR", "PLANET", "CONSTELLATION", "MOON", "EVENT"],
+          "description": "Categoria do objeto observado."
+        },
+        "ra": {
+          "type": "string",
+          "description": "Coordenada de Ascensao Reta formatada."
+        },
+        "dec": {
+          "type": "string",
+          "description": "Coordenada de Declinacao formatada."
+        },
+        "altitudeDeg": {
+          "type": "number",
+          "description": "Altitude em graus no momento do registro (-90 a 90)."
+        },
+        "azimuthDeg": {
+          "type": "number",
+          "description": "Azimute em graus no momento do registro (0 a 360)."
+        },
+        "observerLat": {
+          "type": "number",
+          "description": "Latitude do observador em graus (-90 a 90)."
+        },
+        "observerLon": {
+          "type": "number",
+          "description": "Longitude do observador em graus (-180 a 180)."
+        },
+        "instrument": {
+          "type": "string",
+          "enum": ["NAKED_EYE", "BINOCULARS", "TELESCOPE", "CAMERA"],
+          "description": "Instrumento utilizado na observacao."
+        },
+        "skyCondition": {
+          "type": "string",
+          "enum": ["CLEAR", "PARTIAL", "HAZY", "CLOUDY"],
+          "description": "Condicao atmosferica do ceu."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notas opcionais do observador (ate 500 caracteres)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de criacao preenchido via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de atualizacao preenchido via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "targetId",
+        "targetName",
+        "targetType",
+        "ra",
+        "dec",
+        "altitudeDeg",
+        "azimuthDeg",
+        "observerLat",
+        "observerLon",
+        "instrument",
+        "skyCondition",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EventAlert": {
+      "title": "EventAlert",
+      "description": "Preferencia de notificacao para um evento astronomico especifico.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID do usuario proprietario."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "Identificador unico do evento astronomico."
+        },
+        "eventTitle": {
+          "type": "string",
+          "description": "Titulo do evento astronomico."
+        },
+        "eventDateIso": {
+          "type": "string",
+          "description": "Data/hora ISO do evento."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Indica se o alerta local esta ativo."
+        },
+        "leadMinutes": {
+          "type": "integer",
+          "description": "Antecedencia do alerta em minutos (15 a 10080)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de criacao via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de atualizacao via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "eventId",
+        "eventTitle",
+        "eventDateIso",
+        "enabled",
+        "leadMinutes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/observations/{observationId}": {
+      "schema": { "$ref": "#/entities/Observation" },
+      "description": "Historico de observacoes astronomicas do usuario."
+    },
+    "/users/{userId}/eventAlerts/{eventId}": {
+      "schema": { "$ref": "#/entities/EventAlert" },
+      "description": "Alertas e notificacoes de eventos astronomicos ativados pelo usuario."
+    }
+  }
+}

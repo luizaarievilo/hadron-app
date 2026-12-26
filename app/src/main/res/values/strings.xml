@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Hadron</string>
+    <string name="brand_wordmark">hadron</string>
+    <string name="auth_tagline">Observatório estelar ao vivo, coordenadas de precisão e diário sincronizado.</string>
+    <string name="auth_sign_in_google">Entrar com Google</string>
+    <string name="auth_signing_in">Conectando…</string>
+    <string name="auth_error_missing_client_id">Configuração do Google Sign-In ausente.</string>
+    <string name="auth_error_no_activity">Não foi possível abrir o login sem uma Activity ativa.</string>
+    <string name="auth_error_unexpected_credential">Tipo de credencial inesperado.</string>
+    <string name="nav_sky">Céu</string>
+    <string name="nav_explore">Explorar</string>
+    <string name="nav_camera">Astrofoto</string>
+    <string name="nav_history">Diário</string>
+    <string name="nav_events">Eventos</string>
+    <string name="cd_open_camera">Abrir câmera de astrofotografia</string>
+    <string name="notification_channel_name">Eventos astronômicos</string>
+    <string name="notification_channel_desc">Alertas sobre eclipses, chuvas de meteoros e conjunções planetárias.</string>
+    <string name="notification_test_title">Hadron · Céu limpo para observação</string>
+    <string name="notification_test_body">Alerta de teste ativo. Seus lembretes astronômicos chegarão aqui.</string>
+    <string name="cd_app_profile">Aparência e preferências</string>
+    <string name="cd_recenter_sky">Centralizar no norte</string>
+    <string name="cd_toggle_sensor">Alternar rastreamento por sensor</string>
+    <string name="cd_refresh_location">Atualizar localização</string>
+    <string name="cd_close_sheet">Fechar</string>
+    <string name="cd_add_observation">Nova observação</string>
+    <string name="cd_ai_studio">Abrir estúdio cósmico IA</string>
+    <string name="cd_auth_backdrop">Lua crescente em fotografia monocromática</string>
+    <string name="cd_eclipse_banner">Corona de eclipse solar em preto e branco</string>
+</resources>

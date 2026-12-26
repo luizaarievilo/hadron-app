@@ -1,0 +1,125 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidObservation(data, userId) {
+      return data.userId is string &&
+        data.userId == userId &&
+        data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 80 &&
+        data.targetName is string && data.targetName.size() >= 1 && data.targetName.size() <= 120 &&
+        data.targetType in ['STAR', 'PLANET', 'CONSTELLATION', 'MOON', 'EVENT'] &&
+        data.ra is string && data.ra.size() >= 1 && data.ra.size() <= 40 &&
+        data.dec is string && data.dec.size() >= 1 && data.dec.size() <= 40 &&
+        data.altitudeDeg is number && data.altitudeDeg >= -90 && data.altitudeDeg <= 90 &&
+        data.azimuthDeg is number && data.azimuthDeg >= 0 && data.azimuthDeg <= 360 &&
+        data.observerLat is number && data.observerLat >= -90 && data.observerLat <= 90 &&
+        data.observerLon is number && data.observerLon >= -180 && data.observerLon <= 180 &&
+        data.instrument in ['NAKED_EYE', 'BINOCULARS', 'TELESCOPE', 'CAMERA'] &&
+        data.skyCondition in ['CLEAR', 'PARTIAL', 'HAZY', 'CLOUDY'] &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidEventAlert(data, userId) {
+      return data.userId is string &&
+        data.userId == userId &&
+        data.eventId is string && data.eventId.size() >= 1 && data.eventId.size() <= 80 &&
+        data.eventTitle is string && data.eventTitle.size() >= 1 && data.eventTitle.size() <= 140 &&
+        data.eventDateIso is string && data.eventDateIso.size() >= 1 && data.eventDateIso.size() <= 40 &&
+        data.enabled is bool &&
+        data.leadMinutes is int && data.leadMinutes >= 15 && data.leadMinutes <= 10080 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/observations/{observationId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(observationId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(observationId) &&
+        incoming().keys().hasAll([
+          'userId', 'targetId', 'targetName', 'targetType',
+          'ra', 'dec', 'altitudeDeg', 'azimuthDeg',
+          'observerLat', 'observerLon', 'instrument', 'skyCondition',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'targetId', 'targetName', 'targetType',
+          'ra', 'dec', 'altitudeDeg', 'azimuthDeg',
+          'observerLat', 'observerLon', 'instrument', 'skyCondition',
+          'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidObservation(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(observationId) &&
+        isValidObservation(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'targetId', 'targetName', 'targetType',
+          'ra', 'dec', 'altitudeDeg', 'azimuthDeg',
+          'observerLat', 'observerLon', 'instrument', 'skyCondition',
+          'notes', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(observationId);
+    }
+
+    match /users/{userId}/eventAlerts/{eventId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(eventId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(eventId) &&
+        incoming().keys().hasAll([
+          'userId', 'eventId', 'eventTitle', 'eventDateIso',
+          'enabled', 'leadMinutes', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'eventId', 'eventTitle', 'eventDateIso',
+          'enabled', 'leadMinutes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidEventAlert(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(eventId) &&
+        isValidEventAlert(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().eventId == existing().eventId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'eventTitle', 'eventDateIso', 'enabled', 'leadMinutes', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(eventId);
+    }
+  }
+}
